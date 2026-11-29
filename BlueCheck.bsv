@@ -1191,40 +1191,36 @@ module [Module] mkModelChecker#( BlueCheck#(Empty) bc
   // Extract items from BlueCheck collection
   // ---------------------------------------
 
-  let concat = List::concat;
-  let map    = List::map;
-  let append = List::append;
-  let zip    = List::zip;
   let {_, items} <- getCollection(bc);
-  let actionItems    = concat(map(getActionItem, items));
-  let stmtItems      = concat(map(getStmtItem, items));
-  let randomGens     = concat(map(getGenItem, items));
-  let ensureItems    = concat(map(getEnsureItem, items));
-  let invariantBools = concat(map(getInvariantItem, items));
-  let classifyItems  = concat(map(getClassifyItem, items));
-  let preStmt        = seqList(verbose, concat(map(getPreStmtItem, items)));
-  let postStmt       = seqList(verbose, concat(map(getPostStmtItem, items)));
-  let prngItems      = concat(map(getPRNGItem, items));
-  let actionApps     = map(tpl_2, actionItems);
-  let stmtApps       = map(tpl_2, stmtItems);
-  let actions        = map(tpl_3, actionItems);
-  let stmts          = map(tpl_3, stmtItems);
-  let ensureBools    = map(tpl_1, ensureItems);
-  let ensureShows    = map(tpl_2, ensureItems);
-  let actionNames    = map(getName, actionApps);
-  let stmtNames      = map(getName, stmtApps);
-  let actionFreqs    = map(tpl_1, actionItems);
-  let stmtFreqs      = map(tpl_1, stmtItems);
-  let parItems       = concat(map(getParItem, items));
-  let parFreqs       = map(tpl_1, parItems);
-  let parLists       = map(tpl_2, parItems);
+  let actionItems    = List::concat(List::map(getActionItem, items));
+  let stmtItems      = List::concat(List::map(getStmtItem, items));
+  let randomGens     = List::concat(List::map(getGenItem, items));
+  let ensureItems    = List::concat(List::map(getEnsureItem, items));
+  let invariantBools = List::concat(List::map(getInvariantItem, items));
+  let classifyItems  = List::concat(List::map(getClassifyItem, items));
+  let preStmt        = seqList(verbose, List::concat(List::map(getPreStmtItem, items)));
+  let postStmt       = seqList(verbose, List::concat(List::map(getPostStmtItem, items)));
+  let prngItems      = List::concat(List::map(getPRNGItem, items));
+  let actionApps     = List::map(tpl_2, actionItems);
+  let stmtApps       = List::map(tpl_2, stmtItems);
+  let actions        = List::map(tpl_3, actionItems);
+  let stmts          = List::map(tpl_3, stmtItems);
+  let ensureBools    = List::map(tpl_1, ensureItems);
+  let ensureShows    = List::map(tpl_2, ensureItems);
+  let actionNames    = List::map(getName, actionApps);
+  let stmtNames      = List::map(getName, stmtApps);
+  let actionFreqs    = List::map(tpl_1, actionItems);
+  let stmtFreqs      = List::map(tpl_1, stmtItems);
+  let parItems       = List::concat(List::map(getParItem, items));
+  let parFreqs       = List::map(tpl_1, parItems);
+  let parLists       = List::map(tpl_2, parItems);
 
   // State machine for equivalence checking
   // (Note: state 0 is a no-op state)
   // --------------------------------------
 
-  List#(Integer) freqs    =  append(actionFreqs, stmtFreqs);
-  List#(Integer) allFreqs =  append(freqs, parFreqs);
+  List#(Integer) freqs    =  List::append(actionFreqs, stmtFreqs);
+  List#(Integer) allFreqs =  List::append(freqs, parFreqs);
   Integer sumFreqs        =  sum(freqs);
   Integer numStates       =  1+sumFreqs+sum(parFreqs);
   PRNG16 stateGen         <- mkPRNG16;
@@ -1237,7 +1233,7 @@ module [Module] mkModelChecker#( BlueCheck#(Empty) bc
   List#(Bool) inStateSeq  =  stateConds(state, 1, freqs);
   List#(Bool) inStatePar  =  stateConds(state, 1+sumFreqs, parFreqs);
   List#(Bool) inState     =  mergeConds(inStateSeq,
-                               append(actionNames, stmtNames),
+                               List::append(actionNames, stmtNames),
                                inStatePar, parLists);
   Reg#(File) seedFile     <- mkReg(InvalidFile);
   Reg#(Bit#(32)) currentDepth <- mkReg(0);
@@ -1278,7 +1274,7 @@ module [Module] mkModelChecker#( BlueCheck#(Empty) bc
   Bool ensureFailure       =  List::any( \== (False), ensureBools);
   Bool invariantFailure    = (waitWire || !checkingEnabled) ? False
                            : List::any( \== (False),
-                                        map (tpl_2, invariantBools));
+                                        List::map (tpl_2, invariantBools));
   Bool failureFound        = ensureFailure
                           || invariantFailure
                           || wedgeFailure
